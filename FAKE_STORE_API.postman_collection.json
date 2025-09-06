@@ -1,0 +1,454 @@
+{
+	"info": {
+		"_postman_id": "b59b2a38-011a-4016-bdc8-1f225a3b6b2e",
+		"name": "FAKE_STORE_API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "36169265"
+	},
+	"item": [
+		{
+			"name": "Get all products",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const response = pm.response.json();\r",
+							"\r",
+							"// Validate response body is an array\r",
+							"pm.test(\"Response body is an array\", function () {\r",
+							"    pm.expect(response).to.be.an('array');\r",
+							"});\r",
+							"\r",
+							"// Validate each product object structure\r",
+							"response.forEach((product) => {\r",
+							"    pm.test(`Product with id ${product.id} has required fields`, function () {\r",
+							"        pm.expect(product).to.have.all.keys('id', 'title', 'price', 'description', 'category', 'image', 'rating');\r",
+							"    });\r",
+							"\r",
+							"    pm.test(`Product with id ${product.id} has valid price`, function () {\r",
+							"        pm.expect(product.price).to.be.a('number').and.to.be.greaterThan(0);\r",
+							"    });\r",
+							"\r",
+							"    pm.test(`Product with id ${product.id} has valid rating`, function () {\r",
+							"        pm.expect(product.rating).to.have.all.keys('rate', 'count');\r",
+							"        pm.expect(product.rating.rate).to.be.a('number').and.to.be.within(0, 5);\r",
+							"        pm.expect(product.rating.count).to.be.a('number').and.to.be.greaterThan(0);\r",
+							"    });\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"// Set current timestamp for request\r",
+							"pm.environment.set(\"currentTimestamp\", new Date().getTime());\r",
+							"\r",
+							"// Validate all response\r",
+							"pm.test(\"Response should be valid JSON\", function () {\r",
+							"    try {\r",
+							"        JSON.parse(pm.response.text());\r",
+							"    } catch (e) {\r",
+							"        pm.expect.fail(\"Response is not valid JSON: \" + e.message);\r",
+							"    }\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://fakestoreapi.com/products",
+					"protocol": "https",
+					"host": [
+						"fakestoreapi",
+						"com"
+					],
+					"path": [
+						"products"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Add a new product",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 201\", function () {\r",
+							"    pm.expect(pm.response.code).to.equal(201);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 200ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response has content-type as application/json\", function () {\r",
+							"    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response body has required properties\", function () {\r",
+							"    const responseBody = pm.response.json();\r",
+							"    pm.expect(responseBody).to.have.property(\"id\");\r",
+							"    pm.expect(responseBody).to.have.property(\"title\");\r",
+							"    pm.expect(responseBody).to.have.property(\"price\");\r",
+							"    pm.expect(responseBody).to.have.property(\"description\");\r",
+							"    pm.expect(responseBody).to.have.property(\"category\");\r",
+							"    pm.expect(responseBody).to.have.property(\"image\");\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"// Check required fields before sending the request\r",
+							"const requestBody = {\"id\":29,\"title\":\"Fake_Guy\",\"price\":33,\"description\":\"Just create the fakeness\",\"category\":\"top Notch 1\",\"image\":\"http://billy.com\"};\r",
+							"\r",
+							"const requiredFields = [\"id\", \"title\", \"price\", \"description\", \"category\", \"image\"];\r",
+							"let missingFields = [];\r",
+							"\r",
+							"// Validate required fields\r",
+							"requiredFields.forEach(field => {\r",
+							"    if (!requestBody[field]) {\r",
+							"        missingFields.push(field);\r",
+							"    }\r",
+							"});\r",
+							"\r",
+							"// Throw an error if any required fields are missing\r",
+							"if (missingFields.length > 0) {\r",
+							"    throw new Error(`Missing required fields: ${missingFields.join(', ')}`);\r",
+							"}\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"id\": 29,\r\n  \"title\": \"Fake_Guy\",\r\n  \"price\": 33,\r\n  \"description\": \"Just create the fakeness\",\r\n  \"category\": \"top Notch 1\",\r\n  \"image\": \"http://billy.com\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://fakestoreapi.com/products?ID=29",
+					"protocol": "https",
+					"host": [
+						"fakestoreapi",
+						"com"
+					],
+					"path": [
+						"products"
+					],
+					"query": [
+						{
+							"key": "ID",
+							"value": "29"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get a single product",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"pm.test(\"Verify ID is 20\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData.id).to.eql(20);\r",
+							"});\r",
+							"pm.test(\"Verify title is DANVOUY Womens T Shirt Casual Cotton Short\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData.title).to.eql(\"DANVOUY Womens T Shirt Casual Cotton Short\");\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://fakestoreapi.com/products/20",
+					"protocol": "https",
+					"host": [
+						"fakestoreapi",
+						"com"
+					],
+					"path": [
+						"products",
+						"20"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get all carts",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"pm.test(\"Your test name\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData[0].id).to.eql(1);\r",
+							"});\r",
+							"pm.test(\"Check first product ID is 1\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData[0].products[0].productId).to.eql(1);\r",
+							"});\r",
+							"pm.test(\"Check first quantity under product is 4\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData[0].products[0].quantity).to.eql(4);\r",
+							"});\r",
+							"pm.test(\"Check id is 2\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData[1].id).to.eql(2);\r",
+							"});\r",
+							"pm.test(\"Verify __v\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData[0].__v).to.eql(0);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://fakestoreapi.com/carts",
+					"protocol": "https",
+					"host": [
+						"fakestoreapi",
+						"com"
+					],
+					"path": [
+						"carts"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Add New Cart",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Check for Image\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData.products[0].image).to.eql(\"http://example.com\");\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"id\": 12,\r\n  \"userId\": 100,\r\n  \"products\": [\r\n    {\r\n      \"id\": 17,\r\n      \"title\": \"Filler\",\r\n      \"price\": 0.1,\r\n      \"description\": \"Kidding\",\r\n      \"category\": \"ALL\",\r\n      \"image\": \"http://example.com\"\r\n    }\r\n  ]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://fakestoreapi.com/carts",
+					"protocol": "https",
+					"host": [
+						"fakestoreapi",
+						"com"
+					],
+					"path": [
+						"carts"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get a single cart",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.expect(pm.response.code).to.equal(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response time is less than 200ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response has Content-Type header\", function () {\r",
+							"    pm.expect(pm.response.headers.get(\"Content-Type\")).to.exist;\r",
+							"});\r",
+							"\r",
+							"const jsonData = pm.response.json();\r",
+							"\r",
+							"pm.test(\"Response is a valid JSON object\", function () {\r",
+							"    pm.expect(jsonData).to.be.an(\"object\");\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response contains cart ID\", function () {\r",
+							"    pm.expect(jsonData).to.have.property(\"id\");\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response contains cart items array\", function () {\r",
+							"    pm.expect(jsonData).to.have.property(\"products\").that.is.an(\"array\");\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response contains valid total price\", function () {\r",
+							"    pm.expect(jsonData).to.have.property(\"totalPrice\").that.is.a(\"number\");\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://fakestoreapi.com/carts/2",
+					"protocol": "https",
+					"host": [
+						"fakestoreapi",
+						"com"
+					],
+					"path": [
+						"carts",
+						"2"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get all users",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Check Lat is -37.3159\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData[0].address.geolocation.lat).to.eql(\"-37.3159\");\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://fakestoreapi.com/users",
+					"protocol": "https",
+					"host": [
+						"fakestoreapi",
+						"com"
+					],
+					"path": [
+						"users"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Add a new user",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Check ID exists\", function () {\r",
+							"    var jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData).to.have.property(\"id\");\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"id\": 9,\r\n  \"username\": \"lukman\",\r\n  \"email\": \"grabber\",\r\n  \"password\": \"luku\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://fakestoreapi.com/users",
+					"protocol": "https",
+					"host": [
+						"fakestoreapi",
+						"com"
+					],
+					"path": [
+						"users"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
